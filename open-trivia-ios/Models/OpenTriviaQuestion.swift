@@ -12,6 +12,6 @@ struct OpenTriviaQuestion : Codable {
     var difficulty: String
     var category: String
     var question: String
-    var correct_answer: String
-    var incorrect_answers: [String]
+    var correctAnswer: String
+    var incorrectAnswers: [String]
 }

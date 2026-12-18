@@ -1,101 +1,52 @@
-//
-//  QuestionView.swift
-//  Code History
-//
-//  Created by Josua Friederichs on 08.05.25.
-//
-
 import SwiftUI
 
 struct QuestionView: View {
-    @Binding public var selectedAnswerIndex: Int?
-    var isPressed: Bool
-    var question: Question
-    var onAnswerSelected: (Bool) -> Void
+    @Binding var selectedAnswerIndex: Int?
+    let isPressed: Bool
+    let question: Question
+    let onAnswerSelected: (Bool) -> Void
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text(question.text)
-                .font(.largeTitle)
-                .bold()
-                .multilineTextAlignment(.leading)
-                .lineLimit(4)
-                .minimumScaleFactor(0.5)
-                .frame(height: 120)
-                .padding(.horizontal, 10)
-            Spacer()
+        VStack(spacing: 22) {
+            QuizCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    QuizPill(title: "YOUR QUESTION", icon: "lightbulb.fill")
+                        .foregroundStyle(.cyan)
 
-            let columns = [
-                GridItem(.flexible()),
-                GridItem(.flexible()),
-            ]
+                    Text(question.text)
+                        .font(.title2.weight(.bold))
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(0..<question.possibleAnswers.count, id: \.self) {
-                    answerIndex in
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(question.possibleAnswers.indices, id: \.self) { answerIndex in
+                    let isSelected = selectedAnswerIndex == answerIndex
+                    let isCorrect = answerIndex == question.rightAnswerIndex
+                    let resultColor: Color = isCorrect ? .green : .red
 
-                    Button(
-                        action: {
+                    Button {
+                        guard selectedAnswerIndex == nil else { return }
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) {
                             selectedAnswerIndex = answerIndex
-                            let isCorrect =
-                                answerIndex == question.rightAnswerIndex
-                            onAnswerSelected(isCorrect)
-                        },
-                        label: {
-                            let isSelected = selectedAnswerIndex == answerIndex
-                            let isCorrect = answerIndex == question.rightAnswerIndex
-                            let selectedAnswerIsCorrect = isSelected && isCorrect
-
-                            let borderColor: Color = isSelected
-                                ? (isCorrect ? .green : .red)
-                                : .blue
-
-                            ChoiceTextView(
-                                borderColor: borderColor,
-                                choiceText: question.possibleAnswers[
-                                    answerIndex
-                                ]
-                            )
-                            .padding(
-                                (answerIndex % 2 == 0)
-                                    ? (.leading) : (.trailing),
-                                10
-                            )
-                            .frame(maxWidth: .infinity, minHeight: 60)
-                            .padding(.horizontal, 10)
-                            .blinking(
-                                isBlinking: ((isPressed
-                                    && !selectedAnswerIsCorrect)
-                                    && answerIndex == question.rightAnswerIndex)
-                            )
                         }
-                    )
+                        onAnswerSelected(isCorrect)
+                    } label: {
+                        ChoiceTextView(
+                            borderColor: (isSelected || (isPressed && isCorrect)) ? resultColor : .white.opacity(0.2),
+                            choiceText: question.possibleAnswers[answerIndex],
+                            isSelected: isSelected,
+                            isCorrect: isPressed && isCorrect
+                        )
+                    }
+                    .buttonStyle(.plain)
                     .disabled(selectedAnswerIndex != nil)
+                    .blinking(isBlinking: isPressed && !isSelected && isCorrect)
                 }
             }
-            Spacer()
         }
-    }
-}
-
-struct QuestionView_Previews: PreviewProvider {
-    static var previews: some View {
-        @State var score: Int = 0
-        @State var selectedAnswerIndex: Int? = nil
-        QuestionView(
-            selectedAnswerIndex: $selectedAnswerIndex,
-            isPressed: false,
-            question: .init(
-                text: "Test",
-                possibleAnswers: ["A", "B", "C", "D"],
-                rightAnswerIndex: 1
-            ),
-            onAnswerSelected: { isCorrect in
-                if isCorrect {
-                    score += 1
-                    print(score)
-                }
-            }
-        )
     }
 }

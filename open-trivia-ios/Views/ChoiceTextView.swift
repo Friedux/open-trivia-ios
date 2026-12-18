@@ -1,34 +1,35 @@
-//
-//  ChoiceTextView.swift
-//  Code History
-//
-//  Created by Josua Friederichs on 08.05.25.
-// 
-
 import SwiftUI
 
 struct ChoiceTextView: View {
-    var borderColor = Color.blue
+    let borderColor: Color
     let choiceText: String
-    
-    var body: some View {
-        Text(choiceText)
-            .font(.body)
-            .bold()
-            .multilineTextAlignment(.center)
-            .lineLimit(3)
-            .minimumScaleFactor(0.5)
-            .padding()
-            .cornerRadius(5)
-            .frame(maxWidth: .infinity)
-            .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(borderColor, lineWidth: 5))
-    }
-}
+    let isSelected: Bool
+    let isCorrect: Bool
 
-struct ChoiceTextView_Previews: PreviewProvider {
-    static var previews: some View {
-        ChoiceTextView(choiceText: "Choice Text!")
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(choiceText)
+                .font(.body.weight(.semibold))
+                .multilineTextAlignment(.leading)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isSelected || isCorrect {
+                Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(borderColor)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 17)
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .background(borderColor.opacity(isCorrect ? 0.16 : 0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(borderColor.opacity(0.8), lineWidth: isSelected || isCorrect ? 2 : 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }

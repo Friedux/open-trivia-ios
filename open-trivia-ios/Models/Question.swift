@@ -13,8 +13,8 @@ struct Question {
     var rightAnswerIndex: Int
     
     static func fromOpenTriviaQuestion(_ openTriviaQuestion: OpenTriviaQuestion) -> Question {
-        let decodedCorrect = String(htmlEncodedString: openTriviaQuestion.correct_answer) ?? ""
-        let decodedIncorrect = openTriviaQuestion.incorrect_answers.map {
+        let decodedCorrect = String(htmlEncodedString: openTriviaQuestion.correctAnswer) ?? ""
+        let decodedIncorrect = openTriviaQuestion.incorrectAnswers.map {
             String(htmlEncodedString: $0) ?? ""
         }
         

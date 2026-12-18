@@ -25,13 +25,12 @@ class GameManager: ObservableObject {
 
     func startGame() async {
         do {
-
             let openTriviaQuestions = try await OpenTriviaAPIService.shared
                 .fetchQuestions(amountOfQuestions)
             self.startGame(
                 with: openTriviaQuestions.map(Question.fromOpenTriviaQuestion)
             )
-        } catch {
+        } catch 	{
             print("Error while trying to load questions: \(error)")
         }
     }
